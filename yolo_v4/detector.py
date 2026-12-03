@@ -1,4 +1,5 @@
 
+from os import environ
 from pathlib import Path
 from ultralytics import YOLO
 import cv2
@@ -41,9 +42,16 @@ def calculate_iou(a, b):
 
 class CombinedDetector:
 
-    def __init__(self):
+    def __init__(self, custom_weights=None, custom_conf=None):
+        weights = custom_weights or environ.get("YOLO_CUSTOM_WEIGHTS") or CUSTOM_MODEL
+        confidence = CUSTOM_CONF if custom_conf is None else custom_conf
+        if custom_conf is None and "YOLO_CUSTOM_CONF" in environ:
+            confidence = float(environ["YOLO_CUSTOM_CONF"])
+        if not 0 < confidence <= 1:
+            raise ValueError("Custom confidence must be between 0 and 1")
+        self.custom_conf = confidence
         self.base_model = YOLO(str(BASE_MODEL))
-        self.custom_model = YOLO(str(CUSTOM_MODEL))
+        self.custom_model = YOLO(str(weights))
 
     def parse_results(self, result, source):
         detections = []
@@ -102,7 +110,7 @@ class CombinedDetector:
         custom_result = self.custom_model.predict(
             source=frame,
             imgsz=640,
-            conf=CUSTOM_CONF,
+            conf=self.custom_conf,
             device="cpu",
             verbose=False
         )[0]
@@ -176,3 +184,4 @@ class CombinedDetector:
         )
 
         return output
+
