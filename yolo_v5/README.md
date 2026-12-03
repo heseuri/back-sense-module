@@ -15,6 +15,8 @@
 
 PowerShell에서 프로젝트 최상위 폴더를 기준으로 실행합니다. Python에 설치할 패키지는 `ultralytics`입니다. CPU 또는 PyTorch가 인식하는 CUDA 장치를 쓸 수 있습니다.
 
+팀에서 받은 `dataset_v5_add.zip`을 풀고, `--add-root`에 `dataset_v5_add` 폴더, `--manifest`에 그 안의 `sources.csv`를 지정합니다. `--v4`에는 기존 v4 데이터셋을 푼 폴더를 지정합니다.
+
 ```powershell
 py yolo_v5/assemble.py --v4 "C:\path\dataset_v4" --add-root "C:\path\reviewed" --manifest "C:\path\reviewed.csv" --min-additions 500 --output "C:\path\dataset_v5"
 py yolo_v5/train.py --dataset "C:\path\dataset_v5" --weights "C:\path\v4\best.pt" --runs "C:\path\runs" --device cpu --epochs 25 --imgsz 512 --batch 8 --patience 8 --freeze 6 --wheelchair-repeats 4
@@ -26,10 +28,10 @@ py yolo_v5/evaluate.py --split "C:\path\dataset_v5\holdout" --model v4 "C:\path\
 
 ## 통합 카메라 모델 실행
 
-단일 이미지에서 기존 COCO 6종과 신규 2종을 함께 실행하고 박스를 저장할 수 있습니다.
+팀원이 모델을 바로 확인하려면 PR 브랜치에서 아래 명령을 실행합니다. 저장소에 있는 `yolo_v5/weights/best.pt`를 불러와 단일 이미지의 탐지 결과와 박스를 저장합니다. 신뢰도 0.55는 검증 데이터로 고른 값입니다.
 
 ```powershell
-py -m yolo_v5.test_image --image "C:\path\test.jpg" --output "C:\path\result.jpg"
+py -m yolo_v5.test_image --image "C:\path\test.jpg" --confidence 0.55 --output "C:\path\result.jpg"
 ```
 
 라즈베리파이의 기존 카메라 실행 경로에도 가중치 경로와 confidence 값을 지정할 수 있습니다.
