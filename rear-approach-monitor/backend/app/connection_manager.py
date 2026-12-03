@@ -3,7 +3,7 @@ WebSocket 연결 관리 및 실시간 상태 브로드캐스트.
 
 - 여러 클라이언트 연결을 관리한다.
 - 주기적으로 시뮬레이터를 진행시켜 LiveState를 브로드캐스트한다.
-- 위험(DANGER) 이벤트 발생 시 쿨다운을 적용해 alert 메시지를 전송한다.
+- 동일 객체의 연속된 위험(DANGER) 상태에서는 alert 메시지를 한 번 전송한다.
 - 감지 이벤트를 DB에 기록한다.
 """
 
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 
 from typing import Optional
@@ -20,6 +20,7 @@ from fastapi import WebSocket
 
 from . import database as db
 from . import risk_engine
+from .alert_policy import DangerAlerts
 from .config import config, now_kst
 from .models import (
     DataSource,
@@ -50,14 +51,12 @@ class TrackState:
     track이 소멸할 때 단 하나의 요약 레코드를 DB에 기록한다.
     """
 
-    track_id: str
     first_seen: float  # epoch 초
     last_seen: float
     peak_risk: RiskLevel
-    alerted: bool = False  # 이 track에 대해 위험 알림을 이미 보냈는지
+    last_distance: Optional[float]
     # 최고 위험도에 도달한 시점의 대표 스냅샷 (기록 저장용)
     representative: Optional[DetectionEvent] = None
-    history: list[DetectionEvent] = field(default_factory=list)
 
 
 class Manager:
@@ -71,10 +70,8 @@ class Manager:
         self.left_connected = False
         self.right_connected = False
 
-        # 쿨다운: track_id -> 마지막 알림 시각(epoch 초)
-        self._alert_cooldown: dict[str, float] = {}
-        # 진행 중인 track 상태: track_id -> TrackState
-        self._tracks: dict[str, TrackState] = {}
+        self._danger_alerts = DangerAlerts()
+        self._tracks: dict[tuple[str, str], TrackState] = {}
         self._broadcast_task: Optional[asyncio.Task] = None
 
     # -- 연결 관리 ----------------------------------------------------------
@@ -116,11 +113,12 @@ class Manager:
             # 실제 데이터가 없으므로 연결된 것처럼 표시하지 않는다.
             self.simulator.running = False
             self.simulator.objects.clear()
+            self.simulator.scripted = False
             self.left_connected = False
             self.right_connected = False
             # 진행 중이던 track/쿨다운 상태 정리 (시뮬 데이터가 실제로 넘어오지 않도록)
             self._tracks.clear()
-            self._alert_cooldown.clear()
+            self._danger_alerts.reset()
         await self.broadcast("mode_changed", {"mode": mode.value})
 
     # -- 실시간 루프 --------------------------------------------------------
@@ -161,52 +159,64 @@ class Manager:
         enabled_types = settings.enabled_object_types()
 
         processed: list[DetectionEvent] = []
-        seen_ids: set[str] = set()
+        self._expire_tracks(now_epoch)
 
         for ev in events:
-            # 설정에서 비활성화된 객체 종류는 제외
-            if ev.object_type.value not in enabled_types:
+            if not ev.detected or ev.object_type.value not in enabled_types:
                 continue
 
+            key = (ev.module.value, ev.track_id) if ev.track_id else None
+            track = self._tracks.get(key) if key else None
             # 위험도 재계산 (백엔드 엔진이 최종 판단)
             ev.movement = risk_engine.infer_movement(ev.speed, ev.movement)
             ev.risk_level = risk_engine.assess_risk(
-                ev.distance, ev.speed, ev.movement, settings
+                ev.distance,
+                ev.speed,
+                ev.movement,
+                settings,
+                same_travel_direction=ev.same_travel_direction,
+                previous_distance=track.last_distance if track else None,
             )
             processed.append(ev)
 
-            # track 상태 누적
-            if ev.track_id:
-                seen_ids.add(ev.track_id)
-                self._update_track(ev, now_epoch)
+            if key:
+                self._update_track(key, ev, now_epoch)
+                if ev.risk_level == RiskLevel.SAFE:
+                    self._danger_alerts.end_episode(key)
 
-            # 위험 이벤트 알림 (쿨다운 적용)
             if ev.risk_level == RiskLevel.DANGER and settings.notifications_enabled:
-                await self._maybe_alert(ev, now_epoch, settings)
+                if self._danger_alerts.should_send(
+                    module=ev.module.value,
+                    track_id=ev.track_id,
+                    object_type=ev.object_type.value,
+                    now=now_epoch,
+                    cooldown=settings.alert_cooldown_sec,
+                ):
+                    await self.broadcast("alert", ev.model_dump())
 
         self.last_update = now if processed else self.last_update
-
-        # 더 이상 감지되지 않는 track을 확정(소멸) 처리하고 요약 1건을 기록
-        self._expire_tracks(seen_ids, now_epoch)
 
         state = self.build_live_state(processed)
         await self.broadcast("live_state", state.model_dump())
 
-    def _update_track(self, ev: DetectionEvent, now_epoch: float) -> None:
+    def _update_track(
+        self, key: tuple[str, str], ev: DetectionEvent, now_epoch: float
+    ) -> None:
         """현재 틱의 이벤트로 track 누적 상태를 갱신한다."""
-        t = self._tracks.get(ev.track_id)  # type: ignore[arg-type]
+        t = self._tracks.get(key)
         if t is None:
             t = TrackState(
-                track_id=ev.track_id,  # type: ignore[arg-type]
                 first_seen=now_epoch,
                 last_seen=now_epoch,
                 peak_risk=ev.risk_level,
+                last_distance=ev.distance,
                 representative=ev,
             )
-            self._tracks[ev.track_id] = t  # type: ignore[index]
+            self._tracks[key] = t
             return
 
         t.last_seen = now_epoch
+        t.last_distance = ev.distance
         # 최고 위험도 갱신 + 그 시점 스냅샷을 대표로 보관
         if risk_engine.highest_risk([t.peak_risk, ev.risk_level]) != t.peak_risk:
             t.peak_risk = ev.risk_level
@@ -215,19 +225,17 @@ class Manager:
             # 같은 최고 위험도면 최신(가장 가까운) 스냅샷을 대표로
             t.representative = ev
 
-    def _expire_tracks(self, seen_ids: set[str], now_epoch: float) -> None:
+    def _expire_tracks(self, now_epoch: float) -> None:
         """
-        이번 틱에 감지되지 않고 만료 시간이 지난 track을 확정한다.
+        마지막 감지 이후 만료 시간이 지난 track을 확정한다.
         확정 시: 지속시간/최고위험도를 담은 요약 레코드 1건을 기록한다.
         (WARNING 이상 도달한 track만 기록해 노이즈를 줄인다.)
         """
-        expired: list[str] = []
-        for tid, t in self._tracks.items():
-            if tid in seen_ids:
-                continue
+        expired: list[tuple[str, str]] = []
+        for key, t in self._tracks.items():
             if now_epoch - t.last_seen < TRACK_EXPIRE_SEC:
                 continue
-            expired.append(tid)
+            expired.append(key)
 
             if t.representative and t.peak_risk in (
                 RiskLevel.WARNING,
@@ -238,22 +246,9 @@ class Manager:
                 rec.risk_level = t.peak_risk  # 생애 최고 위험도로 기록
                 db.insert_detection(rec.model_dump(mode="json"), duration_ms=duration_ms)
 
-        for tid in expired:
-            self._tracks.pop(tid, None)
-            self._alert_cooldown.pop(tid, None)
-
-    async def _maybe_alert(
-        self, ev: DetectionEvent, now_epoch: float, settings
-    ) -> None:
-        """동일 객체에 대한 중복 알림을 쿨다운으로 억제한다 (명세 3.4)."""
-        key = ev.track_id or f"{ev.module.value}:{ev.object_type.value}"
-        last = self._alert_cooldown.get(key, 0.0)
-        if now_epoch - last < settings.alert_cooldown_sec:
-            return
-        self._alert_cooldown[key] = now_epoch
-        if ev.track_id and ev.track_id in self._tracks:
-            self._tracks[ev.track_id].alerted = True
-        await self.broadcast("alert", ev.model_dump())
+        for key in expired:
+            self._tracks.pop(key, None)
+            self._danger_alerts.end_episode(key)
 
     # -- 상태 스냅샷 --------------------------------------------------------
     def build_live_state(

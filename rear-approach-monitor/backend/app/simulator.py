@@ -7,7 +7,7 @@
 핵심 원칙:
 - 생성되는 모든 데이터는 source="simulation" 으로 명확히 표시된다.
 - 거리/속도는 물리적으로 일관되게 변한다 (접근 객체는 거리가 줄고 속도는 음수).
-- track_id를 부여해 동일 객체 추적 및 중복 알림 쿨다운을 지원한다.
+- track_id를 부여해 동일 객체 추적 및 연속 위험 알림 억제를 지원한다.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ class VirtualObject:
 
     def step(self, dt: float) -> None:
         """dt(초)만큼 시간 진행 — 거리를 갱신한다."""
-        if self.scenario == "approaching":
+        if self.scenario in ("approaching", "persistent_danger"):
             self.distance -= self.speed_abs * dt
             if self.distance <= 0.3:
                 self.alive = False  # 지나감
@@ -78,14 +78,14 @@ class VirtualObject:
             if self.distance >= 15.0:
                 self.alive = False  # 시야 밖
         # stationary: 거리 거의 변화 없음 (약간의 노이즈)
-        else:
+        elif self.scenario == "stationary":
             self.distance += random.uniform(-0.05, 0.05)
 
         self.confidence = max(0.5, min(0.99, self.confidence + random.uniform(-0.03, 0.03)))
 
     @property
     def movement(self) -> Movement:
-        if self.scenario == "approaching":
+        if self.scenario in ("approaching", "same_direction", "persistent_danger"):
             return Movement.APPROACHING
         if self.scenario == "receding":
             return Movement.RECEDING
@@ -97,7 +97,7 @@ class VirtualObject:
         속도 부호 규칙(가정): 접근=음수, 이탈=양수.
         실제 센서 연동 시 검증 필요.
         """
-        if self.scenario == "approaching":
+        if self.scenario in ("approaching", "same_direction", "persistent_danger"):
             return -round(self.speed_abs, 2)
         if self.scenario == "receding":
             return round(self.speed_abs, 2)
@@ -115,6 +115,7 @@ class VirtualObject:
             speed=self.signed_speed,
             movement=self.movement,
             track_id=self.track_id,
+            same_travel_direction=True if self.scenario == "same_direction" else None,
             source=DataSource.SIMULATION,
         )
 
@@ -128,6 +129,7 @@ class Simulator:
         self.max_objects = max_objects
         self.objects: list[VirtualObject] = []
         self.running = True
+        self.scripted = False
 
     def tick(self, dt: float) -> list[DetectionEvent]:
         """
@@ -142,7 +144,7 @@ class Simulator:
         self.objects = [o for o in self.objects if o.alive]
 
         # 확률적으로 새 객체 생성
-        if len(self.objects) < self.max_objects and random.random() < 0.15:
+        if not self.scripted and len(self.objects) < self.max_objects and random.random() < 0.15:
             self.objects.append(VirtualObject())
 
         return [o.to_event() for o in self.objects]
@@ -150,17 +152,27 @@ class Simulator:
     def trigger_scenario(self, scenario: str) -> None:
         """
         특정 테스트 시나리오를 강제로 생성한다 (알림/위험도 테스트용).
-        scenario: "danger_left" | "danger_right" | "clear"
+        scenario: "danger_left" | "danger_right" | "same_direction" |
+                  "persistent_danger" | "clear"
         """
-        if scenario == "clear":
+        self.scripted = scenario in ("same_direction", "persistent_danger", "clear")
+        if self.scripted:
             self.objects.clear()
+        if scenario == "clear":
             return
 
         obj = VirtualObject()
-        obj.scenario = "approaching"
-        obj.module = Module.LEFT if scenario == "danger_left" else Module.RIGHT
+        obj.scenario = scenario if self.scripted else "approaching"
+        obj.module = Module.RIGHT if scenario == "danger_right" else Module.LEFT
         obj.object_type = ObjectType.CAR
-        obj.distance = random.uniform(2.5, 4.0)
-        obj.speed_abs = random.uniform(6.0, 10.0)
+        if scenario == "same_direction":
+            # 거리는 일정하지만 속도 노이즈가 만든 접근 상태를 흉내 낸다.
+            obj.distance, obj.speed_abs = 3.0, 0.1
+        elif scenario == "persistent_danger":
+            # 기본 0.5초 주기에서 5초 쿨다운을 넘겨 위험이 이어진다.
+            obj.distance, obj.speed_abs = 2.0, 0.25
+        else:
+            obj.distance = random.uniform(2.5, 4.0)
+            obj.speed_abs = random.uniform(6.0, 10.0)
         obj.confidence = 0.95
         self.objects.append(obj)

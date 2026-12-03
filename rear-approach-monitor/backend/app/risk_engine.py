@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from .alert_policy import is_same_direction_nonclosing
 from .models import AppSettings, Movement, RiskLevel
 
 # 속도 부호 가정 규칙 (실제 센서 연동 시 검증 필요):
@@ -51,6 +52,9 @@ def assess_risk(
     speed: Optional[float],
     movement: Movement,
     settings: AppSettings,
+    *,
+    same_travel_direction: Optional[bool] = None,
+    previous_distance: Optional[float] = None,
 ) -> RiskLevel:
     """
     위험도를 계산한다.
@@ -62,6 +66,16 @@ def assess_risk(
     - 접근 중이고 거리가 주의 임계값 이하 -> WARNING
     - 그 외 -> SAFE
     """
+    if is_same_direction_nonclosing(
+        same_travel_direction=same_travel_direction,
+        distance=distance,
+        previous_distance=previous_distance,
+        relative_speed=speed,
+        danger_distance=settings.danger_distance_m,
+        speed_deadband=STATIONARY_EPS,
+    ):
+        return RiskLevel.SAFE
+
     if distance is None:
         # 거리 정보가 없으면 보수적으로 SAFE (단, 접근 명시면 WARNING)
         return RiskLevel.WARNING if movement == Movement.APPROACHING else RiskLevel.SAFE
