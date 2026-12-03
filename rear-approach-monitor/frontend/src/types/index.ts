@@ -32,6 +32,7 @@ export interface DetectionEvent {
   distance: number | null;
   speed: number | null;
   movement: Movement;
+  same_travel_direction?: boolean | null;
   risk_level: RiskLevel;
   track_id: string | null;
   source: DataSource;

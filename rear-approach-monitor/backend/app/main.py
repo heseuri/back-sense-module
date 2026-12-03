@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -82,10 +83,12 @@ async def set_mode(req: ModeRequest):
 
 
 @app.post("/api/simulate/{scenario}")
-async def trigger_scenario(scenario: str):
+async def trigger_scenario(
+    scenario: Literal["danger_left", "danger_right", "same_direction", "persistent_danger", "clear"],
+):
     """
     테스트 시나리오 강제 트리거 (알림/위험도 테스트용).
-    scenario: danger_left | danger_right | clear
+    scenario: danger_left | danger_right | same_direction | persistent_danger | clear
     """
     if manager.mode != DataSource.SIMULATION:
         return {"ok": False, "reason": "시뮬레이션 모드에서만 사용 가능합니다."}

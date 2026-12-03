@@ -86,7 +86,10 @@ class DetectionEvent(BaseModel):
     risk_level: RiskLevel = Field(RiskLevel.SAFE, description="위험도")
 
     # 확장 필드
-    track_id: Optional[str] = Field(None, description="동일 객체 추적 ID (중복 알림 쿨다운용)")
+    track_id: Optional[str] = Field(None, description="동일 객체 추적 ID")
+    same_travel_direction: Optional[bool] = Field(
+        None, description="객체가 사용자와 같은 방향으로 진행 중인지 확인한 값 (미확인 자료는 null)"
+    )
     source: DataSource = Field(DataSource.SIMULATION, description="데이터 출처")
 
 
@@ -161,7 +164,7 @@ class AppSettings(BaseModel):
     vibration_enabled: bool = True  # ESP32 진동
     led_enabled: bool = True  # ESP32 LED
     alert_cooldown_sec: float = Field(
-        5.0, ge=0, description="동일 객체 중복 알림 쿨다운 (초)"
+        5.0, ge=0, description="추적 ID가 없는 감지의 중복 알림 쿨다운 (초)"
     )
 
     # 객체 종류별 감지 활성화
