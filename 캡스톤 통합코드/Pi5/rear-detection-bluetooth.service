@@ -1,0 +1,16 @@
+[Unit]
+Description=Power on the Bluetooth controller for rear detection
+Wants=bluetooth.service
+After=bluetooth.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+Environment=LC_ALL=C
+ExecStartPre=-/bin/sh -c 'command -v rfkill >/dev/null 2>&1 && rfkill unblock bluetooth'
+ExecStart=/usr/bin/bluetoothctl --timeout 5 power on
+ExecStart=/bin/sh -ec '/usr/bin/bluetoothctl --timeout 5 show | /usr/bin/grep -Eq "Powered:[[:space:]]+yes"'
+TimeoutStartSec=12
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=4

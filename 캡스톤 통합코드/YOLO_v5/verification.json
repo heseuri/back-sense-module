@@ -1,0 +1,524 @@
+{
+  "matching_iou": 0.5,
+  "fixed_confidence": 0.35,
+  "v5_selected_confidence": 0.55,
+  "v5_weight_sha256": "82e5c15330a70535919307b48226032638f14dc60d97f873afa31ad6e9ed5198",
+  "sets": {
+    "validation": {
+      "images": 64,
+      "null_images": 4,
+      "v4_conf_0.35": {
+        "electric_scooter": {
+          "tp": 17,
+          "fp": 10,
+          "fn": 65,
+          "support": 82,
+          "precision": 0.6296296296296297,
+          "recall": 0.2073170731707317,
+          "f1": 0.3119266055045872
+        },
+        "electric_wheelchair": {
+          "tp": 9,
+          "fp": 7,
+          "fn": 2,
+          "support": 11,
+          "precision": 0.5625,
+          "recall": 0.8181818181818182,
+          "f1": 0.6666666666666666
+        }
+      },
+      "v5_conf_0.35": {
+        "electric_scooter": {
+          "tp": 58,
+          "fp": 19,
+          "fn": 24,
+          "support": 82,
+          "precision": 0.7532467532467533,
+          "recall": 0.7073170731707317,
+          "f1": 0.7295597484276729
+        },
+        "electric_wheelchair": {
+          "tp": 11,
+          "fp": 3,
+          "fn": 0,
+          "support": 11,
+          "precision": 0.7857142857142857,
+          "recall": 1.0,
+          "f1": 0.88
+        }
+      },
+      "v5_conf_selected": {
+        "electric_scooter": {
+          "tp": 48,
+          "fp": 6,
+          "fn": 34,
+          "support": 82,
+          "precision": 0.8888888888888888,
+          "recall": 0.5853658536585366,
+          "f1": 0.7058823529411765
+        },
+        "electric_wheelchair": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 0,
+          "support": 11,
+          "precision": 0.8461538461538461,
+          "recall": 1.0,
+          "f1": 0.9166666666666666
+        }
+      },
+      "ap": {
+        "v4": {
+          "mAP50": 0.5429450970126688,
+          "mAP50-95": 0.3314114896141641,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.3078544797396233,
+              "mAP50-95": 0.12657096406472085
+            },
+            "electric_wheelchair": {
+              "mAP50": 0.7780357142857143,
+              "mAP50-95": 0.5362520151636073
+            }
+          }
+        },
+        "v5": {
+          "mAP50": 0.8596871894989909,
+          "mAP50-95": 0.48017013080780035,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.8118568964804993,
+              "mAP50-95": 0.42051453178987075
+            },
+            "electric_wheelchair": {
+              "mAP50": 0.9075174825174825,
+              "mAP50-95": 0.5398257298257298
+            }
+          }
+        }
+      }
+    },
+    "legacy_test": {
+      "images": 11,
+      "null_images": 1,
+      "v4_conf_0.35": {
+        "electric_scooter": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 6,
+          "support": 12,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666
+        },
+        "electric_wheelchair": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 1,
+          "support": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "f1": 0.4
+        }
+      },
+      "v5_conf_0.35": {
+        "electric_scooter": {
+          "tp": 9,
+          "fp": 4,
+          "fn": 3,
+          "support": 12,
+          "precision": 0.6923076923076923,
+          "recall": 0.75,
+          "f1": 0.72
+        },
+        "electric_wheelchair": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "support": 2,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8
+        }
+      },
+      "v5_conf_selected": {
+        "electric_scooter": {
+          "tp": 7,
+          "fp": 2,
+          "fn": 5,
+          "support": 12,
+          "precision": 0.7777777777777778,
+          "recall": 0.5833333333333334,
+          "f1": 0.6666666666666666
+        },
+        "electric_wheelchair": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "support": 2,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8
+        }
+      },
+      "ap": {
+        "v4": {
+          "mAP50": 0.7371864295125166,
+          "mAP50-95": 0.4488006190150228,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.7293728590250329,
+              "mAP50-95": 0.3761845713633788
+            },
+            "electric_wheelchair": {
+              "mAP50": 0.7450000000000001,
+              "mAP50-95": 0.5214166666666668
+            }
+          }
+        },
+        "v5": {
+          "mAP50": 0.8441727716727716,
+          "mAP50-95": 0.5345864380502536,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.86001221001221,
+              "mAP50-95": 0.5556728761005076
+            },
+            "electric_wheelchair": {
+              "mAP50": 0.8283333333333331,
+              "mAP50-95": 0.5134999999999998
+            }
+          }
+        }
+      }
+    },
+    "commons_pilot": {
+      "images": 20,
+      "null_images": 2,
+      "v4_conf_0.35": {
+        "electric_scooter": {
+          "tp": 5,
+          "fp": 3,
+          "fn": 8,
+          "support": 13,
+          "precision": 0.625,
+          "recall": 0.38461538461538464,
+          "f1": 0.47619047619047616
+        },
+        "electric_wheelchair": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 2,
+          "support": 5,
+          "precision": 0.5,
+          "recall": 0.6,
+          "f1": 0.5454545454545454
+        }
+      },
+      "v5_conf_0.35": {
+        "electric_scooter": {
+          "tp": 12,
+          "fp": 5,
+          "fn": 1,
+          "support": 13,
+          "precision": 0.7058823529411765,
+          "recall": 0.9230769230769231,
+          "f1": 0.8
+        },
+        "electric_wheelchair": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 2,
+          "support": 5,
+          "precision": 0.5,
+          "recall": 0.6,
+          "f1": 0.5454545454545454
+        }
+      },
+      "v5_conf_selected": {
+        "electric_scooter": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 2,
+          "support": 13,
+          "precision": 0.8461538461538461,
+          "recall": 0.8461538461538461,
+          "f1": 0.8461538461538461
+        },
+        "electric_wheelchair": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 2,
+          "support": 5,
+          "precision": 0.5,
+          "recall": 0.6,
+          "f1": 0.5454545454545454
+        }
+      },
+      "ap": {
+        "v4": {
+          "mAP50": 0.5216516516516516,
+          "mAP50-95": 0.30990707829163733,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.506081081081081,
+              "mAP50-95": 0.29819408489868693
+            },
+            "electric_wheelchair": {
+              "mAP50": 0.5372222222222223,
+              "mAP50-95": 0.3216200716845878
+            }
+          }
+        },
+        "v5": {
+          "mAP50": 0.9098412698412699,
+          "mAP50-95": 0.5100885334436805,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.9135714285714286,
+              "mAP50-95": 0.6700087662337663
+            },
+            "electric_wheelchair": {
+              "mAP50": 0.9061111111111111,
+              "mAP50-95": 0.3501683006535947
+            }
+          }
+        }
+      }
+    },
+    "korean_street": {
+      "images": 41,
+      "null_images": 8,
+      "v4_conf_0.35": {
+        "electric_scooter": {
+          "tp": 5,
+          "fp": 4,
+          "fn": 46,
+          "support": 51,
+          "precision": 0.5555555555555556,
+          "recall": 0.09803921568627451,
+          "f1": 0.16666666666666666
+        },
+        "electric_wheelchair": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "support": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0
+        }
+      },
+      "v5_conf_0.35": {
+        "electric_scooter": {
+          "tp": 27,
+          "fp": 17,
+          "fn": 24,
+          "support": 51,
+          "precision": 0.6136363636363636,
+          "recall": 0.5294117647058824,
+          "f1": 0.5684210526315789
+        },
+        "electric_wheelchair": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "support": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0
+        }
+      },
+      "v5_conf_selected": {
+        "electric_scooter": {
+          "tp": 21,
+          "fp": 7,
+          "fn": 30,
+          "support": 51,
+          "precision": 0.75,
+          "recall": 0.4117647058823529,
+          "f1": 0.5316455696202531
+        },
+        "electric_wheelchair": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "support": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      },
+      "ap": {
+        "v4": {
+          "mAP50": 0.17044241037650493,
+          "mAP50-95": 0.05893104999237234,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.17044241037650493,
+              "mAP50-95": 0.05893104999237234
+            }
+          }
+        },
+        "v5": {
+          "mAP50": 0.6073063545449588,
+          "mAP50-95": 0.34054877434289815,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.6073063545449588,
+              "mAP50-95": 0.34054877434289815
+            }
+          }
+        }
+      }
+    },
+    "long_range": {
+      "images": 7,
+      "null_images": 0,
+      "v4_conf_0.35": {
+        "electric_scooter": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 7,
+          "support": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "electric_wheelchair": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "support": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      },
+      "v5_conf_0.35": {
+        "electric_scooter": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "support": 7,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "electric_wheelchair": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "support": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      },
+      "v5_conf_selected": {
+        "electric_scooter": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "support": 7,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "electric_wheelchair": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "support": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      },
+      "ap": {
+        "v4": {
+          "mAP50": 0.0,
+          "mAP50-95": 0.0,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.0,
+              "mAP50-95": 0.0
+            }
+          }
+        },
+        "v5": {
+          "mAP50": 0.08081683168316832,
+          "mAP50-95": 0.0466861492861682,
+          "per_class": {
+            "electric_scooter": {
+              "mAP50": 0.08081683168316832,
+              "mAP50-95": 0.0466861492861682
+            }
+          }
+        }
+      }
+    }
+  },
+  "primary_tests_combined": {
+    "v4_conf_0.35": {
+      "electric_scooter": {
+        "tp": 16,
+        "fp": 7,
+        "fn": 60,
+        "support": 76,
+        "precision": 0.6956521739130435,
+        "recall": 0.21052631578947367,
+        "f1": 0.32323232323232326
+      },
+      "electric_wheelchair": {
+        "tp": 4,
+        "fp": 6,
+        "fn": 3,
+        "support": 7,
+        "precision": 0.4,
+        "recall": 0.5714285714285714,
+        "f1": 0.47058823529411764
+      }
+    },
+    "v5_conf_0.35": {
+      "electric_scooter": {
+        "tp": 48,
+        "fp": 26,
+        "fn": 28,
+        "support": 76,
+        "precision": 0.6486486486486487,
+        "recall": 0.631578947368421,
+        "f1": 0.64
+      },
+      "electric_wheelchair": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 2,
+        "support": 7,
+        "precision": 0.5,
+        "recall": 0.7142857142857143,
+        "f1": 0.5882352941176471
+      }
+    },
+    "v5_conf_selected": {
+      "electric_scooter": {
+        "tp": 39,
+        "fp": 11,
+        "fn": 37,
+        "support": 76,
+        "precision": 0.78,
+        "recall": 0.5131578947368421,
+        "f1": 0.6190476190476191
+      },
+      "electric_wheelchair": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 2,
+        "support": 7,
+        "precision": 0.5555555555555556,
+        "recall": 0.7142857142857143,
+        "f1": 0.625
+      }
+    }
+  }
+}

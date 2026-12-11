@@ -1,0 +1,41 @@
+{
+  "cameras": {
+    "left": "http://192.168.50.2/stream",
+    "right": "http://192.168.50.3/stream"
+  },
+  "port": 5005,
+  "ble_service": "4fafc201-1fb5-459e-8fcc-c5c9c331914b",
+  "ble_characteristic": "beb5483e-36e1-4688-b7f5-ea07361b26a8",
+  "ble_retry_s": 1,
+  "model": "yolo11n.pt",
+  "imgsz": 320,
+  "conf": 0.4,
+  "positive_approach": false,
+  "fusion_s": 0.55,
+  "stale_s": 0.8,
+  "window_s": 1.8,
+  "min_approach": 0.2,
+  "stable_range": 0.3,
+  "risk_distance": [
+    3,
+    2,
+    1
+  ],
+  "risk_ttc": [
+    5,
+    3,
+    1.5
+  ],
+  "object_thresholds": {},
+  "cooldown_s": 4,
+  "realert_distance": 0.35,
+  "realert_speed": 0.5,
+  "realert_ttc": 0.75,
+  "hold_s": 0.25,
+  "event_log": "events.jsonl",
+  "event_log_bytes": 2000000,
+  "event_log_backups": 3,
+  "custom_model": "../YOLO_v5/weights/best.pt",
+  "custom_conf": 0.55,
+  "custom_imgsz": 640
+}
