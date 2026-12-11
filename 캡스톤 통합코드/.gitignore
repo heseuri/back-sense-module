@@ -1,0 +1,6 @@
+wifi_secrets.h
+__pycache__/
+.venv/
+*.jsonl
+*.jsonl.*
+Pi5/runtime/
